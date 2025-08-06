@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>安全文化</title>
+    <style>
+        :root {
+            --primary-color: #0052cc; /* 蓝色主色调 */
+            --secondary-color: #f7f9fc;
+            --font-color: #1a2b3b; /* 更深的文字颜色提高对比度 */
+            --light-font-color: #6e7a8a;
+            --border-color: #eaecef;
+            --card-bg: #ffffff;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            --border-radius: 6px;
+            
+            /* 间距变量 */
+            --spacing-xs: 4px;
+            --spacing-sm: 8px;
+            --spacing-md: 16px;
+            --spacing-lg: 24px;
+            --transition-speed: 0.2s;
+        }
+
+        body {
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background-color: var(--secondary-color);
+            color: var(--font-color);
+            margin: 0;
+            padding: var(--spacing-md);
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1400px; /* 将最大宽度调整为1400px */
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 8px; /* 将卡片之间的间距调整为8px */
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: var(--spacing-md);
+            display: flex;
+            flex-direction: column;
+            transition: box-shadow var(--transition-speed);
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .card-header h2 {
+            font-size: 1.25rem;
+            margin: 0;
+            color: var(--primary-color); /* #0052cc 蓝色 */
+            display: flex;
+            align-items: center;
+        }
+        
+        .card-header h2::before {
+            content: '■';
+            margin-right: 10px;
+            color: var(--primary-color);
+        }
+
+        .card-header .more-link {
+            font-size: 0.875rem;
+            color: var(--light-font-color);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .card-header .more-link:hover {
+            color: var(--primary-color);
+        }
+
+        /* 第一排卡片 */
+        /* 安全信息卡片 */
+        .safety-info {
+            grid-column: 1;
+            grid-row: 1;
+        }
+
+        /* 内部通知卡片 */
+        .internal-notifications {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        /* 视频卡片 */
+        .video-card {
+            grid-column: 3;
+            grid-row: 1;
+        }
+
+        /* 第二排卡片 */
+        /* 部门资讯卡片 */
+        .department-info {
+            grid-column: 1;
+            grid-row: 2;
+        }
+
+        /* 资料下载卡片 */
+        .resources-download {
+            grid-column: 2;
+            grid-row: 2;
+        }
+
+        /* 安全培训卡片 */
+        .safety-training {
+            grid-column: 3;
+            grid-row: 2;
+        }
+
+        /* 轮播图样式 */
+        .slideshow-container {
+            position: relative;
+            width: 100%;
+            height: 280px;
+            margin-bottom: var(--spacing-md);
+            overflow: hidden;
+            border-radius: var(--border-radius);
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            animation: fade 1.5s ease-in-out;
+        }
+
+        .slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .prev, .next {
+            cursor: pointer;
+            position: absolute;
+            top: 50%;
+            width: auto;
+            padding: 8px 16px;
+            margin-top: -22px;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            transition: 0.6s ease;
+            border-radius: 0 3px 3px 0;
+            user-select: none;
+            background-color: rgba(0,0,0,0.3);
+        }
+
+        .next {
+            right: 0;
+            border-radius: 3px 0 0 3px;
+        }
+
+        .prev:hover, .next:hover {
+            background-color: rgba(0,0,0,0.6);
+        }
+
+        .dots-container {
+            text-align: center;
+            position: absolute;
+            bottom: 10px;
+            width: 100%;
+        }
+
+        .dot {
+            cursor: pointer;
+            height: 8px;
+            width: 8px;
+            margin: 0 4px;
+            background-color: #bbb;
+            border-radius: 50%;
+            display: inline-block;
+            transition: background-color 0.6s ease;
+        }
+
+        .active, .dot:hover {
+            background-color: #717171;
+        }
+
+        @keyframes fade {
+            from {opacity: .4}
+            to {opacity: 1}
+        }
+
+        /* 通知列表样式 */
+        .notification-list .item {
+            padding-bottom: var(--spacing-sm);
+            margin-bottom: var(--spacing-sm);
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .notification-list .item:last-child {
+            margin-bottom: 0;
+            border-bottom: none;
+        }
+        
+        .item .content { 
+            font-size: 0.95rem;
+        }
+        
+        .item .meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--light-font-color);
+            margin-top: 4px;
+        }
+        
+        .item .tag {
+            background-color: #f0f2ff;
+            color: var(--primary-color);
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-right: 8px;
+        }
+
+        /* 视频卡片样式 */
+        .video-preview {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: var(--border-radius);
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .more-videos-link {
+            text-align: center;
+            margin-top: var(--spacing-sm);
+        }
+        
+        .more-videos-link a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* 部门资讯样式 */
+        .department-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+        
+        .department-item {
+            display: flex;
+            align-items: center;
+            background-color: var(--secondary-color);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-sm);
+            transition: all var(--transition-speed) ease;
+        }
+        
+        .department-item:hover {
+            transform: translateX(3px);
+            background-color: #f0f2ff;
+        }
+        
+        .dept-icon {
+            font-size: 1.5rem;
+            margin-right: var(--spacing-md);
+            color: var(--primary-color);
+        }
+        
+        .dept-content h4 {
+            margin: 0 0 2px 0;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        
+        .dept-content p {
+            margin: 0;
+            font-size: 0.8rem;
+            color: var(--light-font-color);
+        }
+
+        /* 资料下载样式 */
+        .resource-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+        
+        .resource-item {
+            display: flex;
+            align-items: center;
+            background-color: var(--secondary-color);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-md);
+        }
+        
+        .resource-icon {
+            width: 40px;
+            height: 40px;
+            margin-right: var(--spacing-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+        
+        .resource-content {
+            flex-grow: 1;
+        }
+        
+        .resource-content h4 {
+            margin: 0 0 2px 0;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        
+        .resource-content .meta {
+            font-size: 0.8rem;
+            color: var(--light-font-color);
+        }
+        
+        .download-link {
+            margin-left: auto;
+            color: var(--primary-color);
+        }
+        
+        .download-icon {
+            font-size: 1.2rem;
+        }
+
+        /* 安全培训样式 */
+        .training-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+        
+        .training-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--secondary-color);
+            border-radius: var(--border-radius);
+            padding: var(--spacing-md);
+            text-decoration: none;
+            color: var(--font-color);
+            transition: all var(--transition-speed) ease;
+        }
+        
+        .training-item:hover {
+            transform: translateX(3px);
+            background-color: #f0f2ff;
+        }
+        
+        .training-content {
+            display: flex;
+            align-items: center;
+        }
+        
+        .training-icon {
+            margin-right: var(--spacing-md);
+            color: var(--primary-color);
+        }
+        
+        .arrow-icon {
+            color: var(--primary-color);
+        }
+
+        /* 响应式布局 */
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 2fr 1fr;
+            }
+            
+            /* 第一排 */
+            .safety-info {
+                grid-column: 1;
+                grid-row: 1;
+            }
+            
+            .internal-notifications {
+                grid-column: 2;
+                grid-row: 1;
+            }
+            
+            .video-card {
+                grid-column: 1;
+                grid-row: 2;
+            }
+            
+            /* 第二排 */
+            .department-info {
+                grid-column: 2;
+                grid-row: 2;
+            }
+            
+            .resources-download {
+                grid-column: 1;
+                grid-row: 3;
+            }
+            
+            .safety-training {
+                grid-column: 2;
+                grid-row: 3;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            
+            /* 所有卡片在移动端都占满宽度 */
+            .safety-info,
+            .internal-notifications,
+            .video-card,
+            .department-info,
+            .resources-download,
+            .safety-training {
+                grid-column: 1;
+            }
+            
+            /* 按照原始顺序排列 */
+            .safety-info { grid-row: 1; }
+            .internal-notifications { grid-row: 2; }
+            .video-card { grid-row: 3; }
+            .department-info { grid-row: 4; }
+            .resources-download { grid-row: 5; }
+            .safety-training { grid-row: 6; }
+            
+            /* 调整卡片内部间距 */
+            .card {
+                padding: var(--spacing-sm);
+            }
+            
+            /* 减小轮播图高度 */
+            .slideshow-container {
+                height: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 安全信息 -->
+        <div class="card safety-info">
+            <div class="card-header">
+                <h2>安全信息</h2>
+            </div>
+            <div class="slideshow-container">
+                <div class="slide"><img src="1.JPG" alt="安全图片1"></div>
+                <div class="slide"><img src="2.JPG" alt="安全图片2"></div>
+                <div class="slide"><img src="3.JPG" alt="安全图片3"></div>
+                <a class="prev" onclick="plusSlides(-1)">&#10094;</a>
+                <a class="next" onclick="plusSlides(1)">&#10095;</a>
+                <div class="dots-container">
+                    <span class="dot" onclick="currentSlide(1)"></span>
+                    <span class="dot" onclick="currentSlide(2)"></span>
+                    <span class="dot" onclick="currentSlide(3)"></span>
+                </div>
+            </div>
+            <p style="text-align: center; font-weight: 500; font-size: 0.95rem;">人人都是安全监督员｜关爱生命，安全发展 ｜ 零伤害，零事故</p>
+        </div>
+
+        <!-- 内部通知 -->
+        <div class="card internal-notifications">
+            <div class="card-header">
+                <h2>内部通知</h2>
+                <a href="#" class="more-link">更多</a>
+            </div>
+            <div class="notification-list">
+                <div class="item">
+                    <div class="content">
+                        HSA-关于开展2025年自动化立体存储系统安全专项工作的通知
+                    </div>
+                    <div class="meta">
+                        <span class="tag">重要通知</span>
+                        <span>2025-07-30</span>
+                    </div>
+                </div>
+                <div class="item">
+                    <div class="content">
+                        HSM-关于加强夏季高温作业安全防护的通知
+                    </div>
+                    <div class="meta">
+                        <span class="tag">安全提醒</span>
+                        <span>2025-07-29</span>
+                    </div>
+                </div>
+                <div class="item">
+                    <div class="content">
+                        HSM-关于启动2025年新能源汽车停车场所消防安全管理工作的通知
+                    </div>
+                    <div class="meta">
+                        <span class="tag">检查报告</span>
+                        <span>2025-07-28</span>
+                    </div>
+                </div>
+                <div class="item">
+                    <div class="content">
+                        HSE-关于开展“上汽大众在最美退役军人”评选活动通知
+                    </div>
+                    <div class="meta">
+                        <span class="tag">评选通知</span>
+                        <span>2025-07-28</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 小安心666视频 -->
+        <div class="card video-card">
+            <div class="card-header">
+                <h2>"小安心666"视频</h2>
+            </div>
+            <img src="小安心666.jpg" alt="小安心666" class="video-preview">
+            <div class="more-videos-link">
+                <a href="#">更多视频...</a>
+            </div>
+        </div>
+
+        <!-- 部门资讯 -->
+        <div class="card department-info">
+            <div class="card-header">
+                <h2>部门资讯</h2>
+                <a href="#" class="more-link">更多</a>
+            </div>
+            <div style="text-align: left; margin-bottom: 10px;">
+                <span style="margin-right: 16px; cursor: pointer; color: var(--primary-color);">全部</span>
+                <span style="margin-right: 16px; cursor: pointer;">生产安全</span>
+                <span style="margin-right: 16px; cursor: pointer;">治安保卫</span>
+                <span style="margin-right: 16px; cursor: pointer;">消防应急</span>
+                <span style="margin-right: 16px; cursor: pointer;">食品安全</span>
+            </div>
+            <div class="department-list">
+                <div class="department-item">
+                    <div class="dept-icon">
+                        <img src="培训.jpg" alt="培训" style="width: 140px; height: 80px; border-radius: 4px; object-fit: cover;">
+                    </div>
+                    <div class="dept-content">
+                        <h4>X年X月X日低压电工培训</h4>
+                        <p>部门通知</p>
+                    </div>
+                </div>
+                <div class="department-item">
+                    <div class="dept-icon">
+                        <img src="安全.jpg" alt="安全" style="width: 140px; height: 80px; border-radius: 4px; object-fit: cover;">
+                    </div>
+                    <div class="dept-content">
+                        <h4>X年X月X日安全文化演活动</h4>
+                        <p>部门通知</p>
+                    </div>
+                </div>
+                <div class="department-item">
+                    <div class="dept-icon">
+                        <img src="职业.jpg" alt="职业" style="width: 140px; height: 80px; border-radius: 4px; object-fit: cover;">
+                    </div>
+                    <div class="dept-content">
+                        <h4>X年X月X日职业健康防治周</h4>
+                        <p>部门通知</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 资料下载 -->
+        <div class="card resources-download">
+            <div class="card-header">
+                <h2>资料下载</h2>
+            </div>
+            <div class="resource-list">
+                <div class="resource-item">
+                    <div class="resource-icon">
+                        <img src="安全贴士.JPG" alt="安全贴士" style="width: 40px; height: 40px; border-radius: 4px; object-fit: contain;">
+                    </div>
+                    <div class="resource-content">
+                        <h4>安全贴士</h4>
+                        <div class="meta">宣传海报</div>
+                    </div>
+                    <a href="#" class="download-link" onclick="alert('演示功能：将开始下载文件')">
+                        <span class="download-icon">⬇</span>
+                    </a>
+                </div>
+                <div class="resource-item">
+                    <div class="resource-icon">📋</div>
+                    <div class="resource-content">
+                        <h4>安全月报</h4>
+                        <div class="meta">PDF 文档</div>
+                    </div>
+                    <a href="#" class="download-link" onclick="alert('演示功能：将开始下载文件')">
+                        <span class="download-icon">⬇</span>
+                    </a>
+                </div>
+                <div class="resource-item">
+                    <div class="resource-icon">⚠️</div>
+                    <div class="resource-content">
+                        <h4>事故警示</h4>
+                        <div class="meta">安全案例</div>
+                    </div>
+                    <a href="#" class="download-link" onclick="alert('演示功能：将开始下载文件')">
+                        <span class="download-icon">⬇</span>
+                    </a>
+                </div>
+                <div class="resource-item">
+                    <div class="resource-icon">📋</div>
+                    <div class="resource-content">
+                        <h4>安全标语</h4>
+                        <div class="meta">宣传素材</div>
+                    </div>
+                    <a href="#" class="download-link" onclick="alert('演示功能：将开始下载文件')">
+                        <span class="download-icon">⬇</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 安全培训 -->
+        <div class="card safety-training">
+            <div class="card-header">
+                <h2>安全培训</h2>
+                <a href="#" class="more-link">更多</a>
+            </div>
+            <div class="training-list">
+                <a href="#" class="training-item">
+                    <div class="training-content">
+                        <span class="training-icon">📖</span>
+                        <span>复工及转岗安全须知</span>
+                    </div>
+                    <span class="arrow-icon">→</span>
+                </a>
+                <a href="#" class="training-item">
+                    <div class="training-content">
+                        <span class="training-icon">📖</span>
+                        <span>新员工入职安全培训</span>
+                    </div>
+                    <span class="arrow-icon">→</span>
+                </a>
+                <a href="#" class="training-item">
+                    <div class="training-content">
+                        <span class="training-icon">📖</span>
+                        <span>消防安全知识专项培训</span>
+                    </div>
+                    <span class="arrow-icon">→</span>
+                </a>
+                <a href="#" class="training-item">
+                    <div class="training-content">
+                        <span class="training-icon">📖</span>
+                        <span>2025年安全再教育培训课程</span>
+                    </div>
+                    <span class="arrow-icon">→</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let slideIndex = 1;
+        let slideInterval;
+
+        showSlides(slideIndex);
+
+        function plusSlides(n) {
+            clearTimeout(slideInterval);
+            showSlides(slideIndex += n);
+        }
+
+        function currentSlide(n) {
+            clearTimeout(slideInterval);
+            showSlides(slideIndex = n);
+        }
+
+        function showSlides(n) {
+            let i;
+            let slides = document.getElementsByClassName("slide");
+            let dots = document.getElementsByClassName("dot");
+            if (n > slides.length) {slideIndex = 1}
+            if (n < 1) {slideIndex = slides.length}
+            for (i = 0; i < slides.length; i++) {
+                slides[i].style.display = "none";
+            }
+            for (i = 0; i < dots.length; i++) {
+                dots[i].className = dots[i].className.replace(" active", "");
+            }
+            slides[slideIndex-1].style.display = "block";
+            dots[slideIndex-1].className += " active";
+            
+            slideInterval = setTimeout(() => { 
+                slideIndex++;
+                showSlides(slideIndex);
+            }, 5000); // 切换时间为 5 秒
+        }
+    </script>
+</body>
+</html>
